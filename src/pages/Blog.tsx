@@ -272,13 +272,18 @@ const Blog = () => {
             <section className="mb-8 sm:mb-10 rounded-xl border border-border bg-card/40 p-4 sm:p-5 space-y-4 fade-in">
               {categories.length > 1 && (
                 <div>
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{lang === "en" ? "Categories" : "Kategori"}</p>
-                  <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible">
+                  <div className="mb-2 flex items-center justify-between">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{lang === "en" ? "Categories" : "Kategori"}</p>
+                    <span className="flex items-center gap-1 text-[11px] text-muted-foreground sm:hidden">
+                      {lang === "en" ? "Swipe" : "Geser"} <ChevronRight className="h-3 w-3" />
+                    </span>
+                  </div>
+                  <div className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-2 overflow-x-auto px-4 pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_right,transparent,black_1rem,black_calc(100%-2.5rem),transparent)] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:[mask-image:none]">
                     {categories.map((cat) => (
                       <button
                         key={cat}
-                        onClick={() => setCategory(cat)}
-                        className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                        onClick={(e) => { setCategory(cat); e.currentTarget.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); }}
+                        className={`shrink-0 snap-start whitespace-nowrap rounded-full px-4 py-2 sm:px-3.5 sm:py-1.5 text-sm font-medium transition-colors ${
                           activeCategory === cat
                             ? 'bg-primary text-primary-foreground'
                             : 'bg-secondary text-muted-foreground hover:text-foreground hover:bg-secondary/80'
