@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795717562122,
+      "tag": "0000_validate_contact_messages_insert",
+      "breakpoints": true
+    }
+  ]
+}
