@@ -18,6 +18,7 @@ const POSTS_PER_PAGE = 5;
 const Blog = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { lang, t } = useLanguage();
+  const [showAllTags, setShowAllTags] = useState(false);
   const [activeCategory, setActiveCategory] = useState<string>("Semua");
   const [activeTag, setActiveTag] = useState<string | null>(null);
   const [activeArchive, setActiveArchive] = useState<string | null>(null);
@@ -268,50 +269,74 @@ const Blog = () => {
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_16rem] gap-8 lg:gap-12">
             <div className="min-w-0">
           {!isLoading && (categories.length > 1 || tags.length > 0) && (
-            <section className="mb-8 sm:mb-10 space-y-4 fade-in">
+            <section className="mb-8 sm:mb-10 rounded-xl border border-border bg-card/40 p-4 sm:p-5 space-y-4 fade-in">
               {categories.length > 1 && (
-                <div className="flex flex-wrap gap-2">
-                  {categories.map((cat) => (
-                    <button
-                      key={cat}
-                      onClick={() => setCategory(cat)}
-                      className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
-                        activeCategory === cat
-                          ? 'bg-primary text-primary-foreground'
-                          : 'bg-secondary text-muted-foreground hover:text-foreground hover:bg-secondary/80'
-                      }`}
-                    >
-                      {cat === "Semua" ? t("allCategories") : cat}
-                    </button>
-                  ))}
+                <div>
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{lang === "en" ? "Categories" : "Kategori"}</p>
+                  <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible">
+                    {categories.map((cat) => (
+                      <button
+                        key={cat}
+                        onClick={() => setCategory(cat)}
+                        className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                          activeCategory === cat
+                            ? 'bg-primary text-primary-foreground'
+                            : 'bg-secondary text-muted-foreground hover:text-foreground hover:bg-secondary/80'
+                        }`}
+                      >
+                        {cat === "Semua" ? t("allCategories") : cat}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
 
-              {tags.length > 0 && (
-                <div className="flex flex-wrap items-center gap-2">
-                  {tags.map((tag) => (
-                    <button
-                      key={tag}
-                      onClick={() => { setActiveTag(activeTag === tag ? null : tag); setCurrentPage(1); }}
-                      className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-                        activeTag === tag
-                          ? 'bg-primary/15 text-primary ring-1 ring-primary/40'
-                          : 'bg-secondary/60 text-muted-foreground hover:text-foreground'
-                      }`}
-                    >
-                      #{tag}
-                    </button>
-                  ))}
-                  {activeTag && (
-                    <button
-                      onClick={() => { setActiveTag(null); setCurrentPage(1); }}
-                      className="text-xs text-muted-foreground underline hover:text-foreground"
-                    >
-                      {t("removeTagFilter")}
-                    </button>
-                  )}
+              {tags.length > 0 && (() => {
+                const LIMIT = 12;
+                let visible = showAllTags ? tags : tags.slice(0, LIMIT);
+                if (activeTag && !visible.includes(activeTag)) visible = [...visible, activeTag];
+                return (
+                <div className="border-t border-border pt-4">
+                  <div className="mb-2 flex items-center justify-between">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Tag</p>
+                    {activeTag && (
+                      <button
+                        onClick={() => { setActiveTag(null); setCurrentPage(1); }}
+                        className="text-xs text-muted-foreground underline hover:text-foreground"
+                      >
+                        {t("removeTagFilter")}
+                      </button>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {visible.map((tag) => (
+                      <button
+                        key={tag}
+                        onClick={() => { setActiveTag(activeTag === tag ? null : tag); setCurrentPage(1); }}
+                        className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                          activeTag === tag
+                            ? 'bg-primary/15 text-primary ring-1 ring-primary/40'
+                            : 'bg-secondary/60 text-muted-foreground hover:text-foreground'
+                        }`}
+                      >
+                        #{tag}
+                      </button>
+                    ))}
+                    {tags.length > LIMIT && (
+                      <button
+                        onClick={() => setShowAllTags((v) => !v)}
+                        className="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium text-primary hover:underline"
+                      >
+                        {showAllTags
+                          ? (lang === "en" ? "Show less" : "Tampilkan lebih sedikit")
+                          : (lang === "en" ? `+${tags.length - LIMIT} more` : `+${tags.length - LIMIT} lainnya`)}
+                        <ChevronDown className={`h-3 w-3 transition-transform ${showAllTags ? "rotate-180" : ""}`} />
+                      </button>
+                    )}
+                  </div>
                 </div>
-              )}
+                );
+              })()}
             </section>
           )}
 
